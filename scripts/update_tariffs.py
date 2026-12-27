@@ -114,29 +114,30 @@ def parse_tr_float(raw: str) -> float | None:
 
 def _fetch_single_opet_plate(plate: int) -> tuple[int, float | None]:
     url = f"https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode={plate}&IncludeAllProducts=false"
-    try:
-        data = json.loads(fetch_text(url, timeout=8))
-        districts = data if isinstance(data, list) else data.get("data", [])
-        for dist in districts:
-            for prod in dist.get("prices", []):
-                pname = str(prod.get("productName", "")).upper()
-                if "MOTOR" in pname or "DIESEL" in pname or "ULTRAFORCE" in pname:
-                    val = float(prod.get("amount", 0))
-                    if 40.0 <= val <= 250.0:
-                        return plate, round(val, 2)
-    except Exception:
-        pass
+    for attempt in range(2):
+        try:
+            data = json.loads(fetch_text(url, timeout=15))
+            districts = data if isinstance(data, list) else data.get("data", [])
+            for dist in districts:
+                for prod in dist.get("prices", []):
+                    pname = str(prod.get("productName", "")).upper()
+                    if "MOTOR" in pname or "DIESEL" in pname or "ULTRAFORCE" in pname:
+                        val = float(prod.get("amount", 0))
+                        if 40.0 <= val <= 250.0:
+                            return plate, round(val, 2)
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.6)
     return plate, None
 
 
 def fetch_all_provinces_diesel() -> dict[int, float]:
     plate_prices: dict[int, float] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
         for plate, price in ex.map(_fetch_single_opet_plate, range(1, 82)):
             if price is not None:
                 plate_prices[plate] = price
     return plate_prices
-
 
 def fetch_po_fallback_istanbul() -> float | None:
     url = "https://www.petrolofisi.com.tr/akaryakit-fiyatlari/istanbul-akaryakit-fiyatlari"
