@@ -139,20 +139,70 @@ def fetch_all_provinces_diesel() -> dict[int, float]:
                 plate_prices[plate] = price
     return plate_prices
 
-def fetch_po_fallback_istanbul() -> float | None:
-    url = "https://www.petrolofisi.com.tr/akaryakit-fiyatlari/istanbul-akaryakit-fiyatlari"
+def fetch_direct_text(url: str, timeout: int = 12) -> str:
+    """Proxy kullanmadan doğrudan istek atar (yurtdışına açık kaynaklar için)."""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+
+def fetch_fallback_istanbul_diesel() -> tuple[float | None, str]:
+    """Yurtdışına açık kaynaklardan İstanbul (Avrupa) motorin fiyatını çeker."""
+    # 1. Kaynak: Doviz.com Akaryakıt
     try:
-        soup = BeautifulSoup(fetch_text(url, timeout=10), "html.parser")
+        soup = BeautifulSoup(
+            fetch_direct_text("https://www.doviz.com/akaryakit-fiyatlari/istanbul-avrupa", timeout=12),
+            "html.parser",
+        )
+        for row in soup.find_all("tr"):
+            text = row.get_text(" ", strip=True).lower()
+            if any(k in text for k in ("opet", "petrol ofisi", "shell", "bp", "aytemiz")):
+                nums = [parse_tr_float(c.get_text(" ", strip=True)) for c in row.find_all("td")]
+                valid = [n for n in nums if n and 40.0 <= n <= 250.0]
+                if len(valid) >= 2:
+                    return round(valid[1], 2), "doviz_com"
+    except Exception:
+        pass
+
+    # 2. Kaynak: Bigpara Akaryakıt
+    try:
+        soup = BeautifulSoup(
+            fetch_direct_text("https://bigpara.hurriyet.com.tr/akaryakit-fiyatlari/", timeout=12),
+            "html.parser",
+        )
+        for row in soup.find_all("tr"):
+            text = row.get_text(" ", strip=True).lower()
+            if "istanbul" in text and "avrupa" in text:
+                nums = [parse_tr_float(c.get_text(" ", strip=True)) for c in row.find_all("td")]
+                valid = [n for n in nums if n and 40.0 <= n <= 250.0]
+                if len(valid) >= 2:
+                    return round(valid[1], 2), "bigpara"
+    except Exception:
+        pass
+
+    # 3. Kaynak: Petrol Ofisi
+    try:
+        soup = BeautifulSoup(
+            fetch_direct_text("https://www.petrolofisi.com.tr/akaryakit-fiyatlari/istanbul-akaryakit-fiyatlari", timeout=10),
+            "html.parser",
+        )
         for row in soup.find_all("tr"):
             text = row.get_text(" ", strip=True).lower()
             if "avrupa" in text or "beşiktaş" in text:
                 nums = [parse_tr_float(c.get_text(" ", strip=True)) for c in row.find_all("td")]
                 valid = [n for n in nums if n and 40.0 <= n <= 250.0]
                 if len(valid) >= 2:
-                    return round(valid[1], 2)
+                    return round(valid[1], 2), "petrol_ofisi"
     except Exception:
         pass
-    return None
+
+    return None, "failed"
 
 
 def is_sane_toll_update(old_c4: int, old_c5: int, new_c4: int, new_c5: int) -> bool:
