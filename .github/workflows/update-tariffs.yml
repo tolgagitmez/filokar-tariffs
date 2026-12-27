@@ -1,0 +1,55 @@
+name: FiloKâr Günlük Tarife Güncelleyici
+
+on:
+  schedule:
+    # Her gün Türkiye saati ile 06:15 (03:15 UTC)
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+    inputs:
+      diesel_delta:
+        description: 'Opsiyonel: Tüm iller motorin TL farkı (örn: 1.25 veya -0.80)'
+        required: false
+        default: '0'
+      kgm_pct:
+        description: 'Opsiyonel: KGM otoyolları % artış (örn: 15)'
+        required: false
+        default: '0'
+      yid_pct:
+        description: 'Opsiyonel: YİD köprü/otoyolları % artış (örn: 18)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+jobs:
+  update-tariffs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Güncel motorin ve KGM tarifelerini çek
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && ( [ "${{ inputs.diesel_delta }}" != "0" ] || [ "${{ inputs.kgm_pct }}" != "0" ] || [ "${{ inputs.yid_pct }}" != "0" ] ); then
+            python scripts/update_tariffs.py --delta "${{ inputs.diesel_delta }}" --kgm-pct "${{ inputs.kgm_pct }}" --yid-pct "${{ inputs.yid_pct }}"
+          else
+            python scripts/update_tariffs.py --auto
+          fi
+
+      - name: Değişiklik varsa kaydet ve gönder
+        run: |
+          git config user.name "FiloKar Tariff Bot"
+          git config user.email "bot@filokar.local"
+          git add data/tariffs.json
+          if git diff --staged --quiet; then
+            echo "Tarifede yeni değişiklik yok."
+          else
+            git commit -m "chore(tariffs): otomatik günlük tarife güncellemesi ($(date +'%Y-%m-%d'))"
+            git push
+          fi

@@ -1,0 +1,1459 @@
+{
+  "schemaVersion": 4,
+  "revision": 2026122701,
+  "updatedAt": "2026-12-27",
+  "sourceNote": "KGM (01.01.2026) ve YİD (01.07.2026) resmî 4./5. sınıf gişe tarifeleri + 98 nokta motorin fiyatları + gişe-bazlı kısmi hesaplama koordinatları.",
+  "adbluePricePerLiter": 24.5,
+  "adblueRatio": 0.05,
+  "fleetCards": [
+    {
+      "id": "po",
+      "name": "PO AutoMatic",
+      "discountPct": 4.5
+    },
+    {
+      "id": "opet",
+      "name": "Opet Otobil",
+      "discountPct": 4.0
+    },
+    {
+      "id": "shell",
+      "name": "Shell TTS",
+      "discountPct": 5.0
+    },
+    {
+      "id": "tp",
+      "name": "TP Filo",
+      "discountPct": 3.5
+    },
+    {
+      "id": "cash",
+      "name": "İskontosuz / Nakit",
+      "discountPct": 0.0
+    }
+  ],
+  "fuelByCity": {
+    "Ambarlı Limanı (İstanbul)": 89.2,
+    "Çerkezköy / Çorlu OSB (Tekirdağ)": 89.65,
+    "İpsala Sınır Kapısı (Edirne)": 89.85,
+    "Hamzabeyli Sınır Kapısı (Edirne)": 89.85,
+    "Gebze / Dilovası OSB (Kocaeli)": 89.45,
+    "Gemlik Limanı / OSB (Bursa)": 89.95,
+    "Bandırma Limanı (Balıkesir)": 90.2,
+    "Aliağa / Nemport Limanı (İzmir)": 90.55,
+    "Çeşme Ulusoy Ro-Ro Limanı (İzmir)": 90.7,
+    "OSTİM / Kazan Lojistik (Ankara)": 90.3,
+    "Mersin Limanı (MIP)": 91.05,
+    "İskenderun Limanı (Hatay)": 91.2,
+    "Cilvegözü Sınır Kapısı (Hatay)": 91.3,
+    "Gaziantep 5. OSB": 91.35,
+    "Habur Sınır Kapısı (Şırnak)": 91.95,
+    "Sarp Sınır Kapısı (Artvin)": 91.55,
+    "İstanbul (Avrupa)": 89.2,
+    "İstanbul (Anadolu / Gebze)": 89.1,
+    "Edirne / Kapıkule": 89.8,
+    "Kırklareli": 89.75,
+    "Tekirdağ / Çorlu": 89.65,
+    "Kocaeli / İzmit": 89.5,
+    "Sakarya": 89.85,
+    "Bilecik": 90.05,
+    "Bursa": 89.95,
+    "Yalova": 89.8,
+    "Balıkesir": 90.25,
+    "Çanakkale": 90.3,
+    "İzmir": 90.6,
+    "Manisa": 90.55,
+    "Aydın": 90.75,
+    "Denizli": 90.8,
+    "Muğla": 91.05,
+    "Afyonkarahisar": 90.5,
+    "Kütahya": 90.4,
+    "Uşak": 90.65,
+    "Antalya": 91.1,
+    "Burdur": 90.85,
+    "Isparta": 90.85,
+    "Mersin": 91.05,
+    "Adana": 91.0,
+    "Hatay / İskenderun": 91.2,
+    "Kahramanmaraş": 91.25,
+    "Osmaniye": 91.15,
+    "Ankara": 90.3,
+    "Eskişehir": 90.15,
+    "Konya": 90.9,
+    "Kayseri": 91.15,
+    "Sivas": 91.3,
+    "Aksaray": 90.85,
+    "Çankırı": 90.65,
+    "Karaman": 91.05,
+    "Kırıkkale": 90.4,
+    "Kırşehir": 90.75,
+    "Nevşehir": 90.95,
+    "Niğde": 90.95,
+    "Yozgat": 90.9,
+    "Bolu": 90.05,
+    "Düzce": 89.95,
+    "Zonguldak": 90.2,
+    "Karabük": 90.4,
+    "Bartın": 90.45,
+    "Kastamonu": 90.75,
+    "Sinop": 91.0,
+    "Çorum": 90.8,
+    "Amasya": 90.9,
+    "Tokat": 91.05,
+    "Samsun": 90.95,
+    "Ordu": 91.1,
+    "Giresun": 91.15,
+    "Trabzon": 91.25,
+    "Rize": 91.35,
+    "Artvin / Sarp": 91.5,
+    "Gümüşhane": 91.35,
+    "Bayburt": 91.45,
+    "Erzurum": 91.6,
+    "Erzincan": 91.45,
+    "Malatya": 91.4,
+    "Elazığ": 91.5,
+    "Tunceli": 91.65,
+    "Bingöl": 91.7,
+    "Muş": 91.75,
+    "Bitlis": 91.8,
+    "Van": 91.9,
+    "Hakkari": 92.1,
+    "Ağrı / Gürbulak": 91.85,
+    "Iğdır": 91.9,
+    "Kars": 91.8,
+    "Ardahan": 91.85,
+    "Gaziantep": 91.35,
+    "Şanlıurfa": 91.55,
+    "Diyarbakır": 91.65,
+    "Mardin": 91.75,
+    "Batman": 91.6,
+    "Adıyaman": 91.5,
+    "Kilis": 91.4,
+    "Siirt": 91.75,
+    "Şırnak / Habur": 91.95
+  },
+  "tolls": [
+    {
+      "id": "yss",
+      "name": "Yavuz Sultan Selim Köprüsü (3. Köprü)",
+      "operator": "YİD (ICA)",
+      "type": "bridge",
+      "pricingMode": "fixed",
+      "mandatoryForTrucks": true,
+      "effectiveDate": "2026-07-01",
+      "class4": 690,
+      "class5": 860,
+      "bbox": [
+        41.15,
+        29.02,
+        41.26,
+        29.22
+      ],
+      "marker": [
+        41.203,
+        29.111
+      ],
+      "note": "Ağır vasıtalar 15 Temmuz, FSM ve Avrasya'dan geçemez; YSS zorunludur."
+    },
+    {
+      "id": "osmangazi",
+      "name": "Osmangazi Köprüsü",
+      "operator": "YİD (Otoyol A.Ş.)",
+      "type": "bridge",
+      "pricingMode": "fixed",
+      "mandatoryForTrucks": false,
+      "effectiveDate": "2026-07-01",
+      "class4": 2950,
+      "class5": 3720,
+      "bbox": [
+        40.7,
+        29.46,
+        40.8,
+        29.56
+      ],
+      "marker": [
+        40.754,
+        29.515
+      ],
+      "note": "İzmit Körfezi geçişi; alternatif: Eskihisar–Topçular feribotu veya D-130."
+    },
+    {
+      "id": "canakkale1915",
+      "name": "1915 Çanakkale Köprüsü",
+      "operator": "YİD (ÇOK A.Ş.)",
+      "type": "bridge",
+      "pricingMode": "fixed",
+      "mandatoryForTrucks": false,
+      "effectiveDate": "2026-07-01",
+      "class4": 2925,
+      "class5": 5560,
+      "bbox": [
+        40.28,
+        26.58,
+        40.39,
+        26.7
+      ],
+      "marker": [
+        40.338,
+        26.636
+      ],
+      "note": "Trakya–Ege geçişi; alternatif: Gelibolu–Lapseki feribotu veya Tekirdağ Ro-Ro."
+    },
+    {
+      "id": "o3_avrupa",
+      "name": "O-3 Avrupa Otoyolu (Mahmutbey – Edirne)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 338,
+      "class5": 378,
+      "totalKm": 210,
+      "gateToleranceKm": 9.0,
+      "bbox": [
+        41.05,
+        26.65,
+        41.68,
+        28.82
+      ],
+      "marker": [
+        41.24,
+        27.85
+      ],
+      "gates": [
+        {
+          "name": "Mahmutbey",
+          "lat": 41.064,
+          "lng": 28.811,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Hadımköy",
+          "lat": 41.089,
+          "lng": 28.622,
+          "km": 22,
+          "pos": 0.11
+        },
+        {
+          "name": "Çatalca",
+          "lat": 41.132,
+          "lng": 28.445,
+          "km": 40,
+          "pos": 0.2
+        },
+        {
+          "name": "Silivri",
+          "lat": 41.095,
+          "lng": 28.248,
+          "km": 58,
+          "pos": 0.29
+        },
+        {
+          "name": "Kınalı",
+          "lat": 41.096,
+          "lng": 28.081,
+          "km": 72,
+          "pos": 0.36
+        },
+        {
+          "name": "Çorlu",
+          "lat": 41.186,
+          "lng": 27.845,
+          "km": 95,
+          "pos": 0.47
+        },
+        {
+          "name": "Lüleburgaz",
+          "lat": 41.392,
+          "lng": 27.386,
+          "km": 135,
+          "pos": 0.66
+        },
+        {
+          "name": "Babaeski",
+          "lat": 41.445,
+          "lng": 27.086,
+          "km": 160,
+          "pos": 0.78
+        },
+        {
+          "name": "Havsa",
+          "lat": 41.552,
+          "lng": 26.824,
+          "km": 185,
+          "pos": 0.9
+        },
+        {
+          "name": "Edirne",
+          "lat": 41.655,
+          "lng": 26.59,
+          "km": 210,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM Avrupa Otoyolu (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o7_kmo_avrupa",
+      "name": "O-7 Kuzey Marmara Avrupa (Kınalı – Odayeri)",
+      "operator": "YİD (KMO)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 630,
+      "class5": 785,
+      "totalKm": 74,
+      "gateToleranceKm": 8.0,
+      "bbox": [
+        41.08,
+        28.05,
+        41.3,
+        28.92
+      ],
+      "marker": [
+        41.22,
+        28.55
+      ],
+      "gates": [
+        {
+          "name": "Kınalı KMO",
+          "lat": 41.102,
+          "lng": 28.085,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Çatalca KMO",
+          "lat": 41.175,
+          "lng": 28.435,
+          "km": 32,
+          "pos": 0.43
+        },
+        {
+          "name": "Tayakadın",
+          "lat": 41.258,
+          "lng": 28.698,
+          "km": 58,
+          "pos": 0.78
+        },
+        {
+          "name": "Odayeri / Fatih",
+          "lat": 41.236,
+          "lng": 28.868,
+          "km": 74,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD KMO Avrupa kesimi (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o7_kmo_cevre",
+      "name": "O-7 Kuzey Çevre Otoyolu (Fenertepe – Mecidiye, YSS Hariç)",
+      "operator": "YİD (ICA)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 1240,
+      "class5": 1550,
+      "totalKm": 58,
+      "gateToleranceKm": 7.5,
+      "bbox": [
+        40.94,
+        28.75,
+        41.25,
+        29.4
+      ],
+      "marker": [
+        41.16,
+        29.22
+      ],
+      "gates": [
+        {
+          "name": "Fenertepe",
+          "lat": 41.135,
+          "lng": 28.795,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Odayeri",
+          "lat": 41.235,
+          "lng": 28.875,
+          "km": 16,
+          "pos": 0.28
+        },
+        {
+          "name": "Riva / Hüseyinli",
+          "lat": 41.148,
+          "lng": 29.245,
+          "km": 40,
+          "pos": 0.69
+        },
+        {
+          "name": "Mecidiye / Kurnaköy",
+          "lat": 40.955,
+          "lng": 29.36,
+          "km": 58,
+          "pos": 1.0
+        }
+      ],
+      "note": "YSS yaklaşım ve kuzey çevre kesimi (YSS Köprüsü ayrıca eklenir; toplam 1.930/2.410 ₺)"
+    },
+    {
+      "id": "o7_kmo_anadolu",
+      "name": "O-7 Kuzey Marmara Anadolu (Kurtköy – TEM Akyazı)",
+      "operator": "YİD (KMO)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 1420,
+      "class5": 1790,
+      "totalKm": 128,
+      "gateToleranceKm": 8.0,
+      "bbox": [
+        40.72,
+        29.34,
+        40.98,
+        30.65
+      ],
+      "marker": [
+        40.86,
+        29.92
+      ],
+      "gates": [
+        {
+          "name": "Kurnaköy / Kurtköy",
+          "lat": 40.945,
+          "lng": 29.365,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Gebze KMO",
+          "lat": 40.862,
+          "lng": 29.52,
+          "km": 26,
+          "pos": 0.21
+        },
+        {
+          "name": "Sevindikli",
+          "lat": 40.885,
+          "lng": 29.785,
+          "km": 58,
+          "pos": 0.45
+        },
+        {
+          "name": "İzmit Kuzey",
+          "lat": 40.855,
+          "lng": 30.015,
+          "km": 82,
+          "pos": 0.64
+        },
+        {
+          "name": "Adapazarı KMO",
+          "lat": 40.84,
+          "lng": 30.39,
+          "km": 110,
+          "pos": 0.86
+        },
+        {
+          "name": "TEM Akyazı",
+          "lat": 40.742,
+          "lng": 30.618,
+          "km": 128,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD KMO Anadolu kesimi (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o4_anadolu",
+      "name": "O-4 Anadolu Otoyolu (Çamlıca – Bolu – Akıncı)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 675,
+      "class5": 811,
+      "totalKm": 348,
+      "gateToleranceKm": 8.5,
+      "bbox": [
+        40.02,
+        29.15,
+        40.84,
+        32.7
+      ],
+      "marker": [
+        40.75,
+        31.18
+      ],
+      "gates": [
+        {
+          "name": "Anadolu (Çamlıca)",
+          "lat": 40.996,
+          "lng": 29.158,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Gebze TEM",
+          "lat": 40.818,
+          "lng": 29.442,
+          "km": 36,
+          "pos": 0.12
+        },
+        {
+          "name": "İzmit Batı",
+          "lat": 40.775,
+          "lng": 29.822,
+          "km": 76,
+          "pos": 0.24
+        },
+        {
+          "name": "İzmit Doğu",
+          "lat": 40.758,
+          "lng": 30.018,
+          "km": 92,
+          "pos": 0.3
+        },
+        {
+          "name": "Sapanca / Arifiye",
+          "lat": 40.715,
+          "lng": 30.355,
+          "km": 124,
+          "pos": 0.42
+        },
+        {
+          "name": "Hendek",
+          "lat": 40.79,
+          "lng": 30.735,
+          "km": 162,
+          "pos": 0.56
+        },
+        {
+          "name": "Düzce",
+          "lat": 40.802,
+          "lng": 31.162,
+          "km": 198,
+          "pos": 0.72
+        },
+        {
+          "name": "Bolu Batı",
+          "lat": 40.728,
+          "lng": 31.545,
+          "km": 232,
+          "pos": 0.87
+        },
+        {
+          "name": "Bolu Doğu",
+          "lat": 40.752,
+          "lng": 31.715,
+          "km": 248,
+          "pos": 0.9
+        },
+        {
+          "name": "Gerede",
+          "lat": 40.795,
+          "lng": 32.198,
+          "km": 284,
+          "pos": 0.94
+        },
+        {
+          "name": "Akıncı (Ankara)",
+          "lat": 40.068,
+          "lng": 32.605,
+          "km": 348,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM İstanbul–Bolu–Ankara otoyolu (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o5_gebze_bursa",
+      "name": "O-5 Gebze – Orhangazi – Bursa Kuzey (Köprü Hariç)",
+      "operator": "YİD (Otoyol A.Ş.)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 975,
+      "class5": 1210,
+      "totalKm": 62,
+      "gateToleranceKm": 7.5,
+      "bbox": [
+        40.25,
+        29.05,
+        40.72,
+        29.55
+      ],
+      "marker": [
+        40.48,
+        29.26
+      ],
+      "gates": [
+        {
+          "name": "Altınova (Köprü Güney)",
+          "lat": 40.694,
+          "lng": 29.512,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Orhangazi",
+          "lat": 40.494,
+          "lng": 29.318,
+          "km": 24,
+          "pos": 0.4
+        },
+        {
+          "name": "Gemlik",
+          "lat": 40.422,
+          "lng": 29.195,
+          "km": 38,
+          "pos": 0.62
+        },
+        {
+          "name": "Bursa Kuzey",
+          "lat": 40.282,
+          "lng": 29.092,
+          "km": 62,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD O-5 Kuzey kesimi (Osmangazi + bu kesim toplamı: 3.925/4.930 ₺)"
+    },
+    {
+      "id": "o5_bursa_izmir",
+      "name": "O-5 Bursa Batı – Balıkesir – İzmir Otoyolu",
+      "operator": "YİD (Otoyol A.Ş.)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 3410,
+      "class5": 4275,
+      "totalKm": 296,
+      "gateToleranceKm": 8.5,
+      "bbox": [
+        38.42,
+        27.18,
+        40.26,
+        28.96
+      ],
+      "marker": [
+        39.38,
+        27.82
+      ],
+      "gates": [
+        {
+          "name": "Bursa Batı",
+          "lat": 40.228,
+          "lng": 28.838,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Karacabey",
+          "lat": 40.188,
+          "lng": 28.36,
+          "km": 44,
+          "pos": 0.15
+        },
+        {
+          "name": "Susurluk",
+          "lat": 39.918,
+          "lng": 28.165,
+          "km": 78,
+          "pos": 0.27
+        },
+        {
+          "name": "Balıkesir Kuzey",
+          "lat": 39.712,
+          "lng": 27.945,
+          "km": 108,
+          "pos": 0.36
+        },
+        {
+          "name": "Balıkesir Batı",
+          "lat": 39.585,
+          "lng": 27.805,
+          "km": 130,
+          "pos": 0.44
+        },
+        {
+          "name": "Savaştepe",
+          "lat": 39.38,
+          "lng": 27.675,
+          "km": 165,
+          "pos": 0.56
+        },
+        {
+          "name": "Soma",
+          "lat": 39.175,
+          "lng": 27.645,
+          "km": 194,
+          "pos": 0.65
+        },
+        {
+          "name": "Akhisar",
+          "lat": 38.925,
+          "lng": 27.81,
+          "km": 224,
+          "pos": 0.73
+        },
+        {
+          "name": "Saruhanlı",
+          "lat": 38.732,
+          "lng": 27.585,
+          "km": 252,
+          "pos": 0.84
+        },
+        {
+          "name": "Turgutlu / Kemalpaşa",
+          "lat": 38.492,
+          "lng": 27.505,
+          "km": 276,
+          "pos": 0.93
+        },
+        {
+          "name": "İzmir (Işıkkent)",
+          "lat": 38.435,
+          "lng": 27.255,
+          "km": 296,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD O-5 Güney kesimi (Osmangazi + O-5 tam toplamı: 7.335/9.205 ₺)"
+    },
+    {
+      "id": "o6_malkara",
+      "name": "O-6 Malkara – Çanakkale Otoyolu (Köprü Hariç)",
+      "operator": "YİD (ÇOK A.Ş.)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 780,
+      "class5": 780,
+      "totalKm": 84,
+      "gateToleranceKm": 8.0,
+      "bbox": [
+        40.34,
+        26.52,
+        40.92,
+        27.05
+      ],
+      "marker": [
+        40.66,
+        26.78
+      ],
+      "gates": [
+        {
+          "name": "Malkara",
+          "lat": 40.888,
+          "lng": 26.925,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Evreşe / Bolayır",
+          "lat": 40.625,
+          "lng": 26.785,
+          "km": 38,
+          "pos": 0.45
+        },
+        {
+          "name": "Gelibolu Kuzey",
+          "lat": 40.468,
+          "lng": 26.685,
+          "km": 62,
+          "pos": 0.74
+        },
+        {
+          "name": "1915 Köprü Girişi",
+          "lat": 40.355,
+          "lng": 26.63,
+          "km": 84,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD Malkara–Çanakkale kesimi (1915 Köprüsü ile tam toplam: 3.705/6.340 ₺)"
+    },
+    {
+      "id": "o31_izmir_aydin",
+      "name": "O-31A İzmir – Aydın Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 148,
+      "class5": 168,
+      "totalKm": 102,
+      "gateToleranceKm": 8.0,
+      "bbox": [
+        37.82,
+        27.16,
+        38.4,
+        27.86
+      ],
+      "marker": [
+        38.08,
+        27.45
+      ],
+      "gates": [
+        {
+          "name": "Işıkkent / Havalimanı",
+          "lat": 38.32,
+          "lng": 27.205,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Torbalı",
+          "lat": 38.152,
+          "lng": 27.362,
+          "km": 34,
+          "pos": 0.34
+        },
+        {
+          "name": "Belevi / Selçuk",
+          "lat": 38.008,
+          "lng": 27.445,
+          "km": 60,
+          "pos": 0.6
+        },
+        {
+          "name": "Germencik",
+          "lat": 37.878,
+          "lng": 27.605,
+          "km": 82,
+          "pos": 0.8
+        },
+        {
+          "name": "Aydın Batı",
+          "lat": 37.848,
+          "lng": 27.812,
+          "km": 102,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM İzmir–Aydın otoyolu (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o31_aydin_denizli",
+      "name": "O-31B Aydın – Denizli Otoyolu (YİD)",
+      "operator": "YİD",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 1070,
+      "class5": 1185,
+      "totalKm": 140,
+      "gateToleranceKm": 8.5,
+      "bbox": [
+        37.76,
+        27.85,
+        37.98,
+        29.25
+      ],
+      "marker": [
+        37.89,
+        28.52
+      ],
+      "gates": [
+        {
+          "name": "Aydın Alın",
+          "lat": 37.845,
+          "lng": 27.905,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Yenipazar",
+          "lat": 37.835,
+          "lng": 28.185,
+          "km": 32,
+          "pos": 0.24
+        },
+        {
+          "name": "Nazilli / Kuyucak",
+          "lat": 37.905,
+          "lng": 28.458,
+          "km": 64,
+          "pos": 0.48
+        },
+        {
+          "name": "Buharkent",
+          "lat": 37.958,
+          "lng": 28.738,
+          "km": 92,
+          "pos": 0.68
+        },
+        {
+          "name": "Sarayköy",
+          "lat": 37.925,
+          "lng": 28.925,
+          "km": 115,
+          "pos": 0.84
+        },
+        {
+          "name": "Kocabaş / Denizli",
+          "lat": 37.818,
+          "lng": 29.205,
+          "km": 140,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD Aydın–Denizli otoyolu (giriş–çıkış gişesine göre kısmi hesaplanır)"
+    },
+    {
+      "id": "o32_cesme",
+      "name": "O-32 İzmir – Çeşme Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 115,
+      "class5": 148,
+      "totalKm": 75,
+      "gateToleranceKm": 6.5,
+      "bbox": [
+        38.26,
+        26.3,
+        38.4,
+        27.02
+      ],
+      "marker": [
+        38.33,
+        26.64
+      ],
+      "gates": [
+        {
+          "name": "Seferihisar / Narlıdere",
+          "lat": 38.385,
+          "lng": 26.96,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Urla",
+          "lat": 38.325,
+          "lng": 26.765,
+          "km": 28,
+          "pos": 0.38
+        },
+        {
+          "name": "Zeytinler",
+          "lat": 38.295,
+          "lng": 26.555,
+          "km": 52,
+          "pos": 0.72
+        },
+        {
+          "name": "Çeşme",
+          "lat": 38.322,
+          "lng": 26.322,
+          "km": 75,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM İzmir–Urla–Çeşme Ro-Ro liman bağlantı otoyolu"
+    },
+    {
+      "id": "o33_kuzey_ege",
+      "name": "O-33 Menemen – Aliağa – Çandarlı Otoyolu (YİD)",
+      "operator": "YİD",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 615,
+      "class5": 615,
+      "totalKm": 56,
+      "gateToleranceKm": 6.5,
+      "bbox": [
+        38.6,
+        26.9,
+        38.95,
+        27.14
+      ],
+      "marker": [
+        38.78,
+        27.01
+      ],
+      "gates": [
+        {
+          "name": "Menemen",
+          "lat": 38.615,
+          "lng": 27.065,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Foça",
+          "lat": 38.715,
+          "lng": 27.005,
+          "km": 18,
+          "pos": 0.34
+        },
+        {
+          "name": "Aliağa",
+          "lat": 38.805,
+          "lng": 26.985,
+          "km": 36,
+          "pos": 0.66
+        },
+        {
+          "name": "Çandarlı",
+          "lat": 38.925,
+          "lng": 26.945,
+          "km": 56,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD Kuzey Ege / Aliağa liman otoyolu"
+    },
+    {
+      "id": "o21_ankara_nigde",
+      "name": "O-21 Ankara – Niğde Otoyolu (YİD)",
+      "operator": "YİD (ERG)",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-07-01",
+      "class4": 1625,
+      "class5": 1950,
+      "totalKm": 275,
+      "gateToleranceKm": 10.0,
+      "bbox": [
+        37.92,
+        32.78,
+        39.78,
+        34.72
+      ],
+      "marker": [
+        38.88,
+        33.75
+      ],
+      "gates": [
+        {
+          "name": "Ankara Alın",
+          "lat": 39.735,
+          "lng": 32.835,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Karagedik",
+          "lat": 39.52,
+          "lng": 32.96,
+          "km": 32,
+          "pos": 0.13
+        },
+        {
+          "name": "Kulu / Kırıkkale",
+          "lat": 39.185,
+          "lng": 33.345,
+          "km": 86,
+          "pos": 0.31
+        },
+        {
+          "name": "Kırşehir / Ortaköy",
+          "lat": 38.785,
+          "lng": 33.915,
+          "km": 152,
+          "pos": 0.66
+        },
+        {
+          "name": "Alayhan (Aksaray)",
+          "lat": 38.495,
+          "lng": 34.235,
+          "km": 196,
+          "pos": 0.82
+        },
+        {
+          "name": "Derinkuyu / Çiftlik",
+          "lat": 38.225,
+          "lng": 34.545,
+          "km": 240,
+          "pos": 0.92
+        },
+        {
+          "name": "Niğde Alın",
+          "lat": 37.985,
+          "lng": 34.675,
+          "km": 275,
+          "pos": 1.0
+        }
+      ],
+      "note": "YİD Ankara–Niğde otoyolu (giriş–çıkış gişesine göre kısmi hesaplanır; alternatif: D-750)"
+    },
+    {
+      "id": "o51_nigde_mersin",
+      "name": "O-51 Niğde – Pozantı – Adana – Mersin Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 370,
+      "class5": 459,
+      "totalKm": 188,
+      "gateToleranceKm": 9.0,
+      "bbox": [
+        36.8,
+        34.58,
+        37.98,
+        35.34
+      ],
+      "marker": [
+        37.28,
+        34.86
+      ],
+      "gates": [
+        {
+          "name": "Niğde Kuzey / Gölcük",
+          "lat": 37.96,
+          "lng": 34.68,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Eminlik / Ulukışla",
+          "lat": 37.655,
+          "lng": 34.695,
+          "km": 38,
+          "pos": 0.22
+        },
+        {
+          "name": "Pozantı",
+          "lat": 37.425,
+          "lng": 34.872,
+          "km": 78,
+          "pos": 0.45
+        },
+        {
+          "name": "Çamalan / Gülek",
+          "lat": 37.195,
+          "lng": 34.815,
+          "km": 112,
+          "pos": 0.64
+        },
+        {
+          "name": "Tarsus / Yenice",
+          "lat": 36.968,
+          "lng": 34.965,
+          "km": 146,
+          "pos": 0.8
+        },
+        {
+          "name": "Adana Batı",
+          "lat": 37.015,
+          "lng": 35.225,
+          "km": 168,
+          "pos": 0.94
+        },
+        {
+          "name": "Mersin Alın",
+          "lat": 36.835,
+          "lng": 34.665,
+          "km": 188,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM Çukurova Batı otoyolu (Niğde–Adana / Mersin kesimi kısmi hesaplanır)"
+    },
+    {
+      "id": "o52_adana_gaziantep",
+      "name": "O-52A Adana – Osmaniye – Gaziantep Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 205,
+      "class5": 256,
+      "totalKm": 194,
+      "gateToleranceKm": 9.0,
+      "bbox": [
+        36.96,
+        35.34,
+        37.24,
+        37.35
+      ],
+      "marker": [
+        37.09,
+        36.25
+      ],
+      "gates": [
+        {
+          "name": "Adana Doğu",
+          "lat": 37.012,
+          "lng": 35.435,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Ceyhan",
+          "lat": 37.065,
+          "lng": 35.815,
+          "km": 42,
+          "pos": 0.24
+        },
+        {
+          "name": "Toprakkale",
+          "lat": 37.072,
+          "lng": 36.14,
+          "km": 72,
+          "pos": 0.44
+        },
+        {
+          "name": "Osmaniye",
+          "lat": 37.105,
+          "lng": 36.245,
+          "km": 84,
+          "pos": 0.52
+        },
+        {
+          "name": "Bahçe / Nurdağı",
+          "lat": 37.175,
+          "lng": 36.735,
+          "km": 138,
+          "pos": 0.78
+        },
+        {
+          "name": "Gaziantep Batı",
+          "lat": 37.125,
+          "lng": 37.275,
+          "km": 194,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM Adana–Osmaniye–Gaziantep otoyolu (kısmi hesaplanır)"
+    },
+    {
+      "id": "o52_gaziantep_urfa",
+      "name": "O-52B Gaziantep – Şanlıurfa Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 177,
+      "class5": 237,
+      "totalKm": 142,
+      "gateToleranceKm": 9.0,
+      "bbox": [
+        36.95,
+        37.4,
+        37.24,
+        38.82
+      ],
+      "marker": [
+        37.04,
+        38.06
+      ],
+      "gates": [
+        {
+          "name": "Gaziantep Doğu",
+          "lat": 37.085,
+          "lng": 37.475,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Nizip",
+          "lat": 37.022,
+          "lng": 37.785,
+          "km": 42,
+          "pos": 0.3
+        },
+        {
+          "name": "Birecik",
+          "lat": 37.025,
+          "lng": 37.985,
+          "km": 58,
+          "pos": 0.42
+        },
+        {
+          "name": "Suruç",
+          "lat": 36.995,
+          "lng": 38.425,
+          "km": 102,
+          "pos": 0.74
+        },
+        {
+          "name": "Şanlıurfa",
+          "lat": 37.135,
+          "lng": 38.765,
+          "km": 142,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM Gaziantep–Şanlıurfa otoyolu (Habur / Güneydoğu ana hattı)"
+    },
+    {
+      "id": "o53_iskenderun",
+      "name": "O-53 Toprakkale – İskenderun Otoyolu (KGM)",
+      "operator": "KGM",
+      "type": "highway",
+      "pricingMode": "distance",
+      "effectiveDate": "2026-01-01",
+      "class4": 136,
+      "class5": 156,
+      "totalKm": 64,
+      "gateToleranceKm": 7.5,
+      "bbox": [
+        36.58,
+        36.05,
+        37.08,
+        36.28
+      ],
+      "marker": [
+        36.82,
+        36.18
+      ],
+      "gates": [
+        {
+          "name": "Toprakkale",
+          "lat": 37.068,
+          "lng": 36.142,
+          "km": 0,
+          "pos": 0.0
+        },
+        {
+          "name": "Erzin / Dörtyol",
+          "lat": 36.865,
+          "lng": 36.195,
+          "km": 28,
+          "pos": 0.45
+        },
+        {
+          "name": "Payas",
+          "lat": 36.752,
+          "lng": 36.21,
+          "km": 46,
+          "pos": 0.72
+        },
+        {
+          "name": "İskenderun",
+          "lat": 36.605,
+          "lng": 36.185,
+          "km": 64,
+          "pos": 1.0
+        }
+      ],
+      "note": "KGM İskenderun Limanı / Hatay bağlantı otoyolu"
+    },
+    {
+      "id": "gocek_tuneli",
+      "name": "Göcek Tüneli (Muğla – Fethiye / Antalya)",
+      "operator": "YİD",
+      "type": "tunnel",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 190,
+      "class5": 240,
+      "bbox": [
+        36.73,
+        28.88,
+        36.79,
+        28.97
+      ],
+      "marker": [
+        36.758,
+        28.938
+      ],
+      "note": "YİD ücretli tünel (alternatif: Eski Göcek dağ yolu ücretsizdir)"
+    },
+    {
+      "id": "ferry_eskihisar",
+      "name": "Eskihisar – Topçular Feribotu (Tır)",
+      "operator": "İDO / Negmar",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 1450,
+      "class5": 1750,
+      "bbox": null,
+      "marker": [
+        40.768,
+        29.435
+      ],
+      "note": "Osmangazi Köprüsü alternatifi (~45 dk geçiş)"
+    },
+    {
+      "id": "ferry_gelibolu",
+      "name": "Gelibolu – Lapseki Feribotu (Tır)",
+      "operator": "GESTAŞ",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 1250,
+      "class5": 1520,
+      "bbox": null,
+      "marker": [
+        40.388,
+        26.68
+      ],
+      "note": "1915 Çanakkale Köprüsü alternatifi (~50 dk geçiş)"
+    },
+    {
+      "id": "ferry_eceabat",
+      "name": "Eceabat / Kilitbahir – Çanakkale Feribotu (Tır)",
+      "operator": "GESTAŞ",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 1280,
+      "class5": 1560,
+      "bbox": null,
+      "marker": [
+        40.165,
+        26.382
+      ],
+      "note": "Çanakkale merkez & güney Ege boğaz feribotu (~45 dk)"
+    },
+    {
+      "id": "ferry_pendik_yalova",
+      "name": "Pendik – Yalova Feribotu (Tır)",
+      "operator": "İDO",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 1780,
+      "class5": 2150,
+      "bbox": null,
+      "marker": [
+        40.76,
+        29.255
+      ],
+      "note": "İstanbul Anadolu – Yalova/Bursa deniz kısayolu (~60 dk)"
+    },
+    {
+      "id": "ferry_tekirdag_bandirma",
+      "name": "Tekirdağ – Bandırma / Erdek Ro-Ro (Tır)",
+      "operator": "Marmara Ro-Ro",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 3650,
+      "class5": 4400,
+      "bbox": null,
+      "marker": [
+        40.66,
+        27.74
+      ],
+      "note": "Marmara Denizi kestirmesi: ~220 km yol & mazot tasarrufu + takograf dinlenme avantajı"
+    },
+    {
+      "id": "ferry_ambarli_bandirma",
+      "name": "Ambarlı (İstanbul) – Bandırma Ro-Ro (Tır)",
+      "operator": "Marmara Ro-Ro",
+      "type": "ferry",
+      "pricingMode": "fixed",
+      "effectiveDate": "2026-07-01",
+      "class4": 3850,
+      "class5": 4650,
+      "bbox": null,
+      "marker": [
+        40.66,
+        28.32
+      ],
+      "note": "İstanbul Avrupa'dan köprü trafiğine girmeden Güney Marmara/Ege deniz geçişi"
+    }
+  ]
+}
