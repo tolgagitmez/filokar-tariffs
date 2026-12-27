@@ -2,7 +2,8 @@ name: FiloKâr Günlük Tarife Güncelleyici
 
 on:
   schedule:
-    # Her gün Türkiye saati ile 06:15 (03:15 UTC)
+    # Her gün TSİ 00:20 (21:20 UTC) ve 06:15 (03:15 UTC)
+    - cron: '20 21 * * *'
     - cron: '15 3 * * *'
   workflow_dispatch:
     inputs:
@@ -16,6 +17,10 @@ on:
         default: '0'
       yid_pct:
         description: 'Opsiyonel: YİD köprü/otoyolları % artış (örn: 18)'
+        required: false
+        default: '0'
+      ferry_pct:
+        description: 'Opsiyonel: Feribot/Ro-Ro hatları % artış (örn: 10)'
         required: false
         default: '0'
 
@@ -34,10 +39,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Güncel motorin ve KGM tarifelerini çek
+      - name: BeautifulSoup kur
+        run: pip install beautifulsoup4
+
+      - name: Güncel tarifeleri çek ve doğrula
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && ( [ "${{ inputs.diesel_delta }}" != "0" ] || [ "${{ inputs.kgm_pct }}" != "0" ] || [ "${{ inputs.yid_pct }}" != "0" ] ); then
-            python scripts/update_tariffs.py --delta "${{ inputs.diesel_delta }}" --kgm-pct "${{ inputs.kgm_pct }}" --yid-pct "${{ inputs.yid_pct }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && ( [ "${{ inputs.diesel_delta }}" != "0" ] || [ "${{ inputs.kgm_pct }}" != "0" ] || [ "${{ inputs.yid_pct }}" != "0" ] || [ "${{ inputs.ferry_pct }}" != "0" ] ); then
+            python scripts/update_tariffs.py \
+              --delta "${{ inputs.diesel_delta }}" \
+              --kgm-pct "${{ inputs.kgm_pct }}" \
+              --yid-pct "${{ inputs.yid_pct }}" \
+              --ferry-pct "${{ inputs.ferry_pct }}"
           else
             python scripts/update_tariffs.py --auto
           fi
@@ -46,10 +61,10 @@ jobs:
         run: |
           git config user.name "FiloKar Tariff Bot"
           git config user.email "bot@filokar.local"
-          git add data/tariffs.json
+          git add data/tariffs.json data/tariff_history.json
           if git diff --staged --quiet; then
             echo "Tarifede yeni değişiklik yok."
           else
-            git commit -m "chore(tariffs): otomatik günlük tarife güncellemesi ($(date +'%Y-%m-%d'))"
+            git commit -m "chore(tariffs): otomatik tarife güncellemesi ($(date +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi
