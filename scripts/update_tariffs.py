@@ -215,13 +215,57 @@ def is_sane_toll_update(old_c4: int, old_c5: int, new_c4: int, new_c5: int) -> b
     return True
 
 
-def fetch_kgm_tolls(current_tolls: list[dict]) -> tuple[dict[str, dict[str, int]], str]:
+def _extract_toll_rows_from_html(html: str, current_map: dict[str, dict]) -> dict[str, dict[str, int]]:
+    soup = BeautifulSoup(html, "html.parser")
     updates: dict[str, dict[str, int]] = {}
-    url = "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/OtoyolGecisUcretleri.aspx"
+    price_cell_re = re.compile(r"^\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?\s*(?:TL|₺)?$", re.IGNORECASE)
+
+    for row in soup.find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in row.find_all(["td", "th"])]
+        if len(cells) < 5:
+            continue
+        row_text = " ".join(cells).lower()
+        for toll_id, keywords in TOLL_MATCHERS.items():
+            if toll_id in updates or toll_id not in current_map:
+                continue
+            if not all(k in row_text for k in keywords):
+                continue
+            price_nums = [
+                int(round(parse_tr_float(c)))
+                for c in cells
+                if price_cell_re.match(c) and parse_tr_float(c) is not None
+            ]
+            # 1., 2., 3., 4., 5. sınıf sırasıyla gelir -> index 3 = 4. sınıf, index 4 = 5. sınıf
+            if len(price_nums) >= 5:
+                c4, c5 = price_nums[3], price_nums[4]
+                old_t = current_map[toll_id]
+                if is_sane_toll_update(old_t["class4"], old_t["class5"], c4, c5):
+                    updates[toll_id] = {"class4": c4, "class5": c5}
+    return updates
+
+
+def fetch_kgm_tolls(current_tolls: list[dict]) -> tuple[dict[str, dict[str, int]], str]:
+    current_map = {t["id"]: t for t in current_tolls}
+
+    # 1. Resmî KGM kaynağı
     try:
-        soup = BeautifulSoup(fetch_text(url, timeout=15), "html.parser")
+        html = fetch_text("https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/OtoyolGecisUcretleri.aspx", timeout=12)
+        updates = _extract_toll_rows_from_html(html, current_map)
+        if updates:
+            return updates, f"kgm_ok ({len(updates)} matched)"
+    except Exception:
+        pass
+
+    # 2. Yurtdışına açık yedek kaynak (KGM + YİD köprü ve otoyolları tek sayfada)
+    try:
+        html = fetch_direct_text("https://ehliyetsinavsorulari.io/kopru-otoyol-gecis-ucretleri/", timeout=12)
+        updates = _extract_toll_rows_from_html(html, current_map)
+        if updates:
+            return updates, f"fallback_ok ({len(updates)} matched)"
     except Exception as exc:
-        return updates, f"error: {exc}"
+        return {}, f"error: {exc}"
+
+    return {}, "no_match"
 
     current_map = {t["id"]: t for t in current_tolls}
     for row in soup.find_all("tr"):
