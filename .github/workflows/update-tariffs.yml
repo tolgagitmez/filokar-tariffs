@@ -61,7 +61,7 @@ jobs:
         run: |
           git config user.name "FiloKar Tariff Bot"
           git config user.email "bot@filokar.local"
-          git add data/tariffs.json data/tariff_history.json
+          git add data/
           if git diff --staged --quiet; then
             echo "Tarifede yeni değişiklik yok."
           else
