@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   update-tariffs:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Depoyu çek
         uses: actions/checkout@v4
@@ -39,6 +39,7 @@ jobs:
 
       - name: Güncel tarifeleri çek ve doğrula
         env:
+          PROXY_BASE_URL: https://filokar-proxy.tolga-gitmezzz.workers.dev
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
