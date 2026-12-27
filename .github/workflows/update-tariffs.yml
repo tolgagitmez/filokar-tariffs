@@ -65,6 +65,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "Tarifede yeni değişiklik yok."
           else
-            git commit -m "chore(tariffs): otomatik tarife güncellemesi ($(date +'%Y-%m-%d %H:%M UTC'))"
+           git commit -m "chore(tariffs): otomatik tarife güncellemesi ($(date +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase
             git push
           fi
