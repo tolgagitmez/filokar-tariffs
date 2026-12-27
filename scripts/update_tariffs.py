@@ -339,9 +339,9 @@ def main() -> int:
             source_status["opet_diesel"] = f"ok ({len(plate_prices)}/81)"
             ist_delta = (plate_prices[34] - old_ist) if 34 in plate_prices else 0.0
         else:
-            po_ist = fetch_po_fallback_istanbul()
-            ist_delta = (po_ist - old_ist) if po_ist else 0.0
-            source_status["opet_diesel"] = f"po_fallback ({po_ist})" if po_ist else "failed"
+            fb_ist, fb_src = fetch_fallback_istanbul_diesel()
+            ist_delta = (fb_ist - old_ist) if fb_ist else 0.0
+            source_status["opet_diesel"] = f"{fb_src} ({fb_ist})" if fb_ist else "failed"
 
         updated_cities = 0
         for city_name, old_price in list(fuels.items()):
