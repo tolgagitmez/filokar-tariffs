@@ -8,6 +8,7 @@ FiloKâr Otomatik Dinamik Tarife Güncelleyici (Nihai Sürüm)
 """
 from __future__ import annotations
 
+import time
 import argparse
 import concurrent.futures
 import json
