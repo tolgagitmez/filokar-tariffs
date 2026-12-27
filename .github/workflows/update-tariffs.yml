@@ -27,6 +27,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tariffs-update
+  cancel-in-progress: false
+
 jobs:
   update-tariffs:
     runs-on: ubuntu-latest
