@@ -29,18 +29,13 @@ permissions:
 
 jobs:
   update-tariffs:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Depoyu çek
         uses: actions/checkout@v4
 
-      - name: Python kur
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: BeautifulSoup kur
-        run: pip install beautifulsoup4
+      - name: BeautifulSoup kontrolü
+        run: python3 -m pip install --quiet beautifulsoup4 || pip install --quiet beautifulsoup4
 
       - name: Güncel tarifeleri çek ve doğrula
         env:
@@ -48,13 +43,13 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && ( [ "${{ inputs.diesel_delta }}" != "0" ] || [ "${{ inputs.kgm_pct }}" != "0" ] || [ "${{ inputs.yid_pct }}" != "0" ] || [ "${{ inputs.ferry_pct }}" != "0" ] ); then
-            python scripts/update_tariffs.py \
+            python3 scripts/update_tariffs.py \
               --delta "${{ inputs.diesel_delta }}" \
               --kgm-pct "${{ inputs.kgm_pct }}" \
               --yid-pct "${{ inputs.yid_pct }}" \
               --ferry-pct "${{ inputs.ferry_pct }}"
           else
-            python scripts/update_tariffs.py --auto
+            python3 scripts/update_tariffs.py --auto
           fi
 
       - name: Değişiklik varsa kaydet ve gönder
