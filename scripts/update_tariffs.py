@@ -86,9 +86,11 @@ FERRY_SOURCES: list[dict] = [
 ]
 
 
-def fetch_text(url: str, timeout: int = 10) -> str:
+def fetch_text(url: str, timeout: int = 12) -> str:
+    proxy_base = os.getenv("PROXY_BASE_URL", "").strip()
+    target_url = f"{proxy_base}?url={urllib.parse.quote(url, safe='')}" if proxy_base else url
     req = urllib.request.Request(
-        url,
+        target_url,
         headers={"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
