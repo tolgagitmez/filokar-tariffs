@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "revision": 2026122701,
+  "revision": 2026122720,
   "updatedAt": "2026-12-27",
   "sourceNote": "KGM (01.01.2026) ve YİD (01.07.2026) resmî 4./5. sınıf gişe tarifeleri + 98 nokta motorin fiyatları + gişe-bazlı kısmi hesaplama koordinatları.",
   "adbluePricePerLiter": 24.5,
@@ -300,9 +300,9 @@
       "operator": "YİD (KMO)",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-07-01",
+      "effectiveDate": "2026-12-27",
       "class4": 630,
-      "class5": 785,
+      "class5": 800,
       "totalKm": 74,
       "gateToleranceKm": 8.0,
       "bbox": [
@@ -406,8 +406,8 @@
       "operator": "YİD (KMO)",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-07-01",
-      "class4": 1420,
+      "effectiveDate": "2026-12-27",
+      "class4": 1355,
       "class5": 1790,
       "totalKm": 128,
       "gateToleranceKm": 8.0,
@@ -1455,5 +1455,18 @@
       ],
       "note": "İstanbul Avrupa'dan köprü trafiğine girmeden Güney Marmara/Ege deniz geçişi"
     }
-  ]
+  ],
+  "baseFxEur": 55.255,
+  "fxRates": {
+    "USD": 51.6265,
+    "EUR": 55.255
+  },
+  "maintenanceIndex": 1.0,
+  "sourceStatus": {
+    "opet_diesel": "doviz_com (89.2)",
+    "kgm_tolls": "fallback_ok (6 matched)",
+    "ferries": "fallback",
+    "tcmb_fx": "ok (USD:51.6265 EUR:55.255)"
+  },
+  "lastAutoCheckUtc": "2026-12-27T20:39:45Z"
 }
