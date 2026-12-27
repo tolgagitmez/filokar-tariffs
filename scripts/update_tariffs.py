@@ -1,220 +1,376 @@
 """
-FiloKâr Otomatik Günlük Tarife & Yol Ücreti Güncelleyici (v6.8)
-GitHub Actions cron job'u veya yerel komut satırı ile çalışır.
-
-Kullanım Örnekleri:
-  1) Tam otomatik günlük mod (canlı motorin + KGM/YİD kontrolü):
-     python scripts/update_tariffs.py --auto
-
-  2) Manuel baz şehir motorin güncellemesi (tüm 98 nokta il farklarını koruyarak güncellenir):
-     python scripts/update_tariffs.py --istanbul 90.40 --ankara 91.50 --izmir 91.80
-
-  3) Tüm illere sabit TL zammı / indirimi:
-     python scripts/update_tariffs.py --delta 1.35
-
-  4) KGM veya YİD otoyol/köprülerine yüzdesel zam uygulama:
-     python scripts/update_tariffs.py --kgm-pct 15 --yid-pct 18 --ferry-pct 10
+FiloKâr Otomatik Dinamik Tarife Güncelleyici (Nihai Sürüm)
+- 81 il paralel Opet motorin çekimi + Petrol Ofisi İstanbul yedeği
+- KGM / YİD köprü & otoyol tablo tarayıcısı (BeautifulSoup + anomali koruması)
+- İDO & Gestaş feribot/Ro-Ro kontrolü
+- TCMB canlı USD/EUR kuru + bakım endeksi + AdBlue otomatik ölçekleme
+- data/tariff_history.json zam günlüğü + opsiyonel Telegram bildirimi
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import os
 import re
 import sys
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-TARIFF_PATH = Path(__file__).resolve().parent.parent / "data" / "tariffs.json"
-USER_AGENT = "Mozilla/5.0 (compatible; FiloKarTariffBot/6.8; +https://github.com/)"
+from bs4 import BeautifulSoup
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+TARIFF_PATH = BASE_DIR / "data" / "tariffs.json"
+HISTORY_PATH = BASE_DIR / "data" / "tariff_history.json"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) FiloKarTariffBot/9.0"
+
+CITY_TO_PLATE: dict[str, int] = {
+    "Adana": 1, "Adıyaman": 2, "Afyonkarahisar": 3, "Ağrı / Gürbulak": 4,
+    "Amasya": 5, "Ankara": 6, "OSTİM / Kazan Lojistik (Ankara)": 6,
+    "Antalya": 7, "Artvin / Sarp": 8, "Sarp Sınır Kapısı (Artvin)": 8,
+    "Aydın": 9, "Balıkesir": 10, "Bandırma Limanı (Balıkesir)": 10,
+    "Bilecik": 11, "Bingöl": 12, "Bitlis": 13, "Bolu": 14, "Burdur": 15,
+    "Bursa": 16, "Gemlik Limanı / OSB (Bursa)": 16, "Çanakkale": 17,
+    "Çankırı": 18, "Çorum": 19, "Denizli": 20, "Diyarbakır": 21,
+    "Edirne / Kapıkule": 22, "İpsala Sınır Kapısı (Edirne)": 22,
+    "Hamzabeyli Sınır Kapısı (Edirne)": 22, "Elazığ": 23, "Erzincan": 24,
+    "Erzurum": 25, "Eskişehir": 26, "Gaziantep": 27, "Gaziantep 5. OSB": 27,
+    "Giresun": 28, "Gümüşhane": 29, "Hakkari": 30,
+    "Hatay / İskenderun": 31, "İskenderun Limanı (Hatay)": 31,
+    "Cilvegözü Sınır Kapısı (Hatay)": 31, "Isparta": 32,
+    "Mersin": 33, "Mersin Limanı (MIP)": 33,
+    "İstanbul (Avrupa)": 34, "İstanbul (Anadolu / Gebze)": 34,
+    "Ambarlı Limanı (İstanbul)": 34, "İzmir": 35,
+    "Aliağa / Nemport Limanı (İzmir)": 35,
+    "Çeşme Ulusoy Ro-Ro Limanı (İzmir)": 35,
+    "Kars": 36, "Kastamonu": 37, "Kayseri": 38, "Kırklareli": 39,
+    "Kırşehir": 40, "Kocaeli / İzmit": 41, "Gebze / Dilovası OSB (Kocaeli)": 41,
+    "Konya": 42, "Kütahya": 43, "Malatya": 44, "Manisa": 45,
+    "Kahramanmaraş": 46, "Mardin": 47, "Muğla": 48, "Muş": 49,
+    "Nevşehir": 50, "Niğde": 51, "Ordu": 52, "Rize": 53, "Sakarya": 54,
+    "Samsun": 55, "Siirt": 56, "Sinop": 57, "Sivas": 58,
+    "Tekirdağ / Çorlu": 59, "Çerkezköy / Çorlu OSB (Tekirdağ)": 59,
+    "Tokat": 60, "Trabzon": 61, "Tunceli": 62, "Şanlıurfa": 63, "Uşak": 64,
+    "Van": 65, "Yozgat": 66, "Zonguldak": 67, "Aksaray": 68, "Bayburt": 69,
+    "Karaman": 70, "Kırıkkale": 71, "Batman": 72,
+    "Şırnak / Habur": 73, "Habur Sınır Kapısı (Şırnak)": 73,
+    "Bartın": 74, "Ardahan": 75, "Iğdır": 76, "Yalova": 77, "Karabük": 78,
+    "Kilis": 79, "Osmaniye": 80, "Düzce": 81,
+}
+
+TOLL_MATCHERS: dict[str, list[str]] = {
+    "yss": ["yavuz sultan selim"],
+    "osmangazi": ["osmangazi"],
+    "canakkale1915": ["1915 çanakkale", "1915 canakkale"],
+    "o3_avrupa": ["mahmutbey", "edirne"],
+    "o4_anadolu": ["çamlıca", "akıncı"],
+    "o5_gebze_bursa": ["gebze", "orhangazi", "izmir"],
+    "o7_kmo_avrupa": ["kınalı", "odayeri"],
+    "o7_kmo_anadolu": ["kurtköy", "akyazı"],
+}
+
+FERRY_SOURCES: list[dict] = [
+    {
+        "id": "eskihisar_topcular",
+        "url": "https://www.ido.com.tr/eskihisar-topcular-ucret-tarifesi",
+        "keywords": ["tır", "çekici", "kamyon"],
+    },
+    {
+        "id": "gelibolu_lapseki",
+        "url": "https://www.gdu.com.tr/ucret-tarifesi",
+        "keywords": ["tır", "çekici", "ağır vasıta"],
+    },
+]
 
 
-def fetch_text(url: str, timeout: int = 12) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9"})
+def fetch_text(url: str, timeout: int = 10) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9"},
+    )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
 
 
 def parse_tr_float(raw: str) -> float | None:
-    cleaned = raw.strip().replace(".", "").replace(",", ".")
+    cleaned = re.sub(r"[^\d,\.]", "", raw.strip())
+    if not cleaned:
+        return None
+    if "," in cleaned:
+        cleaned = cleaned.replace(".", "").replace(",", ".")
+    elif cleaned.count(".") == 1 and len(cleaned.split(".")[1]) == 3:
+        cleaned = cleaned.replace(".", "")
     try:
         return float(cleaned)
     except ValueError:
         return None
 
 
-def try_fetch_live_diesel_prices() -> dict[str, float]:
-    """
-    Kamuya açık akaryakıt dağıtıcı / fiyat sayfalarından İstanbul Avrupa, Ankara ve İzmir
-    motorin litre fiyatlarını güvenli aralık kontrolüyle (40–250 TL) çeker.
-    """
-    found: dict[str, float] = {}
-
-    # 1) Opet kamuya açık fiyat API'si (İstanbul Avrupa = 34, Ankara = 6, İzmir = 35)
-    opet_targets = {
-        "İstanbul (Avrupa)": "https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode=34&IncludeAllProducts=false",
-        "Ankara": "https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode=6&IncludeAllProducts=false",
-        "İzmir": "https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode=35&IncludeAllProducts=false",
-    }
-    for city, url in opet_targets.items():
-        try:
-            body = fetch_text(url, timeout=10)
-            data = json.loads(body)
-            districts = data if isinstance(data, list) else data.get("data", [])
-            for dist in districts:
-                for prod in dist.get("prices", []):
-                    pname = str(prod.get("productName", "")).upper()
-                    if "MOTOR" in pname or "DIESEL" in pname or "ULTRAFORCE" in pname:
-                        val = float(prod.get("amount", 0))
-                        if 40.0 <= val <= 250.0:
-                            found[city] = round(val, 2)
-                            break
-                if city in found:
-                    break
-        except Exception:
-            continue
-
-    return found
+def _fetch_single_opet_plate(plate: int) -> tuple[int, float | None]:
+    url = f"https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode={plate}&IncludeAllProducts=false"
+    try:
+        data = json.loads(fetch_text(url, timeout=8))
+        districts = data if isinstance(data, list) else data.get("data", [])
+        for dist in districts:
+            for prod in dist.get("prices", []):
+                pname = str(prod.get("productName", "")).upper()
+                if "MOTOR" in pname or "DIESEL" in pname or "ULTRAFORCE" in pname:
+                    val = float(prod.get("amount", 0))
+                    if 40.0 <= val <= 250.0:
+                        return plate, round(val, 2)
+    except Exception:
+        pass
+    return plate, None
 
 
-def try_fetch_live_bridge_tolls() -> dict[str, dict[str, int]]:
-    """
-    Resmî KGM köprü tarife sayfasında 4. sınıf ve 5. sınıf geçiş tutarlarını kontrol eder.
-    HTML değişirse veya değerler mantıksız aralıktaysa mevcut değerleri kesinlikle bozmaz.
-    """
+def fetch_all_provinces_diesel() -> dict[int, float]:
+    plate_prices: dict[int, float] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        for plate, price in ex.map(_fetch_single_opet_plate, range(1, 82)):
+            if price is not None:
+                plate_prices[plate] = price
+    return plate_prices
+
+
+def fetch_po_fallback_istanbul() -> float | None:
+    url = "https://www.petrolofisi.com.tr/akaryakit-fiyatlari/istanbul-akaryakit-fiyatlari"
+    try:
+        soup = BeautifulSoup(fetch_text(url, timeout=10), "html.parser")
+        for row in soup.find_all("tr"):
+            text = row.get_text(" ", strip=True).lower()
+            if "avrupa" in text or "beşiktaş" in text:
+                nums = [parse_tr_float(c.get_text(" ", strip=True)) for c in row.find_all("td")]
+                valid = [n for n in nums if n and 40.0 <= n <= 250.0]
+                if len(valid) >= 2:
+                    return round(valid[1], 2)
+    except Exception:
+        pass
+    return None
+
+
+def is_sane_toll_update(old_c4: int, old_c5: int, new_c4: int, new_c5: int) -> bool:
+    if new_c4 <= 0 or new_c5 <= 0 or new_c4 > new_c5:
+        return False
+    if old_c4 > 0 and not (0.75 * old_c4 <= new_c4 <= 2.20 * old_c4):
+        return False
+    if old_c5 > 0 and not (0.75 * old_c5 <= new_c5 <= 2.20 * old_c5):
+        return False
+    return True
+
+
+def fetch_kgm_tolls(current_tolls: list[dict]) -> tuple[dict[str, dict[str, int]], str]:
     updates: dict[str, dict[str, int]] = {}
-    urls = [
-        "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/OtoyolGecisUcretleri.aspx",
-    ]
-    for url in urls:
+    url = "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/OtoyolGecisUcretleri.aspx"
+    try:
+        soup = BeautifulSoup(fetch_text(url, timeout=15), "html.parser")
+    except Exception as exc:
+        return updates, f"error: {exc}"
+
+    current_map = {t["id"]: t for t in current_tolls}
+    for row in soup.find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in row.find_all(["td", "th"])]
+        if len(cells) < 5:
+            continue
+        row_text = " ".join(cells).lower()
+        for toll_id, keywords in TOLL_MATCHERS.items():
+            if toll_id in updates or toll_id not in current_map:
+                continue
+            if not all(k in row_text for k in keywords):
+                continue
+            nums = [parse_tr_float(c) for c in cells]
+            valid_nums = [int(round(n)) for n in nums if n is not None and n >= 50]
+            if len(valid_nums) >= 5:
+                c4, c5 = valid_nums[3], valid_nums[4]
+                old_t = current_map[toll_id]
+                if is_sane_toll_update(old_t["class4"], old_t["class5"], c4, c5):
+                    updates[toll_id] = {"class4": c4, "class5": c5}
+
+    return updates, (f"ok ({len(updates)} matched)" if updates else "no_match")
+
+
+def fetch_ferry_tolls(current_tolls: list[dict]) -> tuple[dict[str, dict[str, int]], str]:
+    updates: dict[str, dict[str, int]] = {}
+    current_map = {t["id"]: t for t in current_tolls}
+    for src in FERRY_SOURCES:
+        fid = src["id"]
+        if fid not in current_map:
+            continue
         try:
-            html = fetch_text(url, timeout=12)
-            # Basit yapısal tarama: YSS, Osmangazi, 1915 Çanakkale satırları
-            for toll_id, keyword, min_v, max_v in [
-                ("yss", r"Yavuz\s+Sultan\s+Selim", 400, 5000),
-                ("osmangazi", r"Osmangazi", 1500, 15000),
-                ("canakkale1915", r"1915\s+Çanakkale", 1500, 20000),
-            ]:
-                m = re.search(keyword + r".{0,1200}", html, flags=re.IGNORECASE | re.DOTALL)
-                if not m:
-                    continue
-                nums = [
-                    parse_tr_float(x)
-                    for x in re.findall(r"\b\d{1,2}\.?\d{3}(?:,\d{2})?\b|\b\d{3}(?:,\d{2})?\b", m.group(0))
-                ]
-                valid = [int(round(v)) for v in nums if v and min_v <= v <= max_v]
-                if len(valid) >= 2 and valid[-2] <= valid[-1]:
-                    updates[toll_id] = {"class4": valid[-2], "class5": valid[-1]}
+            soup = BeautifulSoup(fetch_text(src["url"], timeout=12), "html.parser")
+            for row in soup.find_all("tr"):
+                row_text = row.get_text(" ", strip=True).lower()
+                if any(k in row_text for k in src["keywords"]):
+                    nums = [parse_tr_float(c.get_text(" ", strip=True)) for c in row.find_all(["td", "th"])]
+                    valid = [int(round(n)) for n in nums if n is not None and 200 <= n <= 25000]
+                    if len(valid) >= 2:
+                        c4, c5 = valid[0], valid[-1]
+                        old_t = current_map[fid]
+                        if is_sane_toll_update(old_t["class4"], old_t["class5"], c4, c5):
+                            updates[fid] = {"class4": c4, "class5": c5}
+                            break
         except Exception:
             continue
-    return updates
+    return updates, (f"ok ({len(updates)} matched)" if updates else "fallback")
 
 
-def propagate_regional_diesel(fuels: dict[str, float], new_ist: float | None, new_ank: float | None, new_izm: float | None) -> bool:
-    """
-    Baz şehirlerdeki fiyat değişimini mevcut il-bazlı nakliye farklarını koruyarak 98 noktaya yayar.
-    """
-    changed = False
-    old_ist = fuels.get("İstanbul (Avrupa)", 89.20)
-    if new_ist and abs(new_ist - old_ist) >= 0.01:
-        delta = new_ist - old_ist
-        for city in fuels:
-            fuels[city] = round(fuels[city] + delta, 2)
-        fuels["İstanbul (Avrupa)"] = round(new_ist, 2)
-        fuels["İstanbul (Anadolu / Gebze)"] = round(new_ist - 0.10, 2)
-        changed = True
+def fetch_tcmb_fx() -> dict[str, float]:
+    fx: dict[str, float] = {}
+    try:
+        root = ET.fromstring(fetch_text("https://www.tcmb.gov.tr/kurlar/today.xml", timeout=10))
+        for curr in root.findall("Currency"):
+            code = curr.attrib.get("CurrencyCode")
+            if code in ("USD", "EUR"):
+                val = curr.findtext("BanknoteSelling") or curr.findtext("ForexSelling")
+                if val:
+                    fx[code] = round(float(val.strip()), 4)
+    except Exception:
+        pass
+    return fx
 
-    if new_ank and abs(new_ank - fuels.get("Ankara", 0)) >= 0.01:
-        fuels["Ankara"] = round(new_ank, 2)
-        if "OSTİM / Kazan Lojistik (Ankara)" in fuels:
-            fuels["OSTİM / Kazan Lojistik (Ankara)"] = round(new_ank, 2)
-        changed = True
 
-    if new_izm and abs(new_izm - fuels.get("İzmir", 0)) >= 0.01:
-        fuels["İzmir"] = round(new_izm, 2)
-        if "Aliağa / Nemport Limanı (İzmir)" in fuels:
-            fuels["Aliağa / Nemport Limanı (İzmir)"] = round(new_izm - 0.05, 2)
-        changed = True
+def validate_data(data: dict) -> None:
+    assert len(data.get("fuelByCity", {})) >= 81, "81 ilden az yakıt verisi var"
+    for city, price in data["fuelByCity"].items():
+        assert 40.0 <= float(price) <= 250.0, f"Anormal motorin fiyatı: {city}={price}"
+    for t in data.get("tolls", []):
+        assert t["class4"] > 0 and t["class5"] >= t["class4"], f"Hatalı gişe: {t['id']}"
 
-    return changed
+
+def append_history(revision: int, updated_at: str, changes: list[str], ist_diesel: float) -> None:
+    history: list[dict] = []
+    if HISTORY_PATH.exists():
+        try:
+            history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            history = []
+    history.insert(0, {"revision": revision, "date": updated_at, "istDiesel": ist_diesel, "changes": changes})
+    HISTORY_PATH.write_text(json.dumps(history[:50], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def send_telegram(message: str) -> None:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        payload = urllib.parse.urlencode({"chat_id": chat_id, "text": message, "parse_mode": "HTML"}).encode()
+        urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=payload), timeout=10)
+    except Exception:
+        pass
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="FiloKâr v6.8 Dinamik Tarife Güncelleyici")
-    parser.add_argument("--auto", action="store_true", help="Canlı motorin ve KGM kaynaklarını otomatik kontrol et")
-    parser.add_argument("--delta", type=float, default=0.0, help="Tüm illerde motorine eklenecek TL farkı")
-    parser.add_argument("--istanbul", type=float, help="İstanbul Avrupa motorin fiyatı")
-    parser.add_argument("--ankara", type=float, help="Ankara motorin fiyatı")
-    parser.add_argument("--izmir", type=float, help="İzmir motorin fiyatı")
-    parser.add_argument("--kgm-pct", type=float, default=0.0, help="KGM otoyollarına yüzdesel artış (örn. 15)")
-    parser.add_argument("--yid-pct", type=float, default=0.0, help="YİD köprü/otoyollarına yüzdesel artış")
-    parser.add_argument("--ferry-pct", type=float, default=0.0, help="Feribot/Ro-Ro hatlarına yüzdesel artış")
+    parser = argparse.ArgumentParser(description="FiloKâr Dinamik Tarife Güncelleyici")
+    parser.add_argument("--auto", action="store_true", help="Tüm canlı kaynakları otomatik çek")
+    parser.add_argument("--dry-run", action="store_true", help="Dosyaya yazmadan test et")
+    parser.add_argument("--delta", type=float, default=0.0, help="Tüm illerde motorine TL farkı")
+    parser.add_argument("--kgm-pct", type=float, default=0.0, help="KGM otoyollarına %% zam")
+    parser.add_argument("--yid-pct", type=float, default=0.0, help="YİD köprü/otoyollarına %% zam")
+    parser.add_argument("--ferry-pct", type=float, default=0.0, help="Feribot/Ro-Ro hatlarına %% zam")
     args = parser.parse_args()
 
     data = json.loads(TARIFF_PATH.read_text(encoding="utf-8"))
-    fuels = data["fuelByCity"]
-    tolls = data["tolls"]
-    any_change = False
+    fuels: dict[str, float] = data["fuelByCity"]
+    tolls: list[dict] = data["tolls"]
+    changes: list[str] = []
+    source_status: dict[str, str] = {}
+    old_ist = fuels.get("İstanbul (Avrupa)", 89.20)
 
     if args.auto:
-        live_diesel = try_fetch_live_diesel_prices()
-        if live_diesel:
-            print(f"Canlı motorin bulundu: {live_diesel}")
-            if propagate_regional_diesel(
-                fuels,
-                live_diesel.get("İstanbul (Avrupa)"),
-                live_diesel.get("Ankara"),
-                live_diesel.get("İzmir"),
-            ):
-                any_change = True
+        plate_prices = fetch_all_provinces_diesel()
+        if plate_prices:
+            source_status["opet_diesel"] = f"ok ({len(plate_prices)}/81)"
+            ist_delta = (plate_prices[34] - old_ist) if 34 in plate_prices else 0.0
         else:
-            print("Uyarı: Canlı motorin kaynağı yanıt vermedi, mevcut fiyatlar korundu.")
+            po_ist = fetch_po_fallback_istanbul()
+            ist_delta = (po_ist - old_ist) if po_ist else 0.0
+            source_status["opet_diesel"] = f"po_fallback ({po_ist})" if po_ist else "failed"
 
-        live_bridges = try_fetch_live_bridge_tolls()
-        if live_bridges:
-            print(f"Canlı KGM köprü tarife kontrolü: {live_bridges}")
-            for t in tolls:
-                if t["id"] in live_bridges:
-                    u = live_bridges[t["id"]]
-                    if u["class4"] != t["class4"] or u["class5"] != t["class5"]:
-                        t["class4"] = u["class4"]
-                        t["class5"] = u["class5"]
-                        t["effectiveDate"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-                        any_change = True
+        updated_cities = 0
+        for city_name, old_price in list(fuels.items()):
+            plate = CITY_TO_PLATE.get(city_name)
+            if plate and plate in plate_prices:
+                new_price = round(plate_prices[plate] - (0.10 if city_name == "İstanbul (Anadolu / Gebze)" else 0.0), 2)
+            elif abs(ist_delta) >= 0.01:
+                new_price = round(old_price + ist_delta, 2)
+            else:
+                continue
+            if abs(new_price - old_price) >= 0.01:
+                fuels[city_name] = new_price
+                updated_cities += 1
+
+        if updated_cities:
+            new_ist = fuels.get("İstanbul (Avrupa)", old_ist)
+            changes.append(f"Motorin: {updated_cities} nokta (İst: {new_ist} ₺)")
+            if old_ist > 0 and abs(new_ist - old_ist) >= 1.50:
+                new_adblue = round((data.get("adbluePricePerLiter", 24.5) * (new_ist / old_ist)) * 2) / 2
+                if 15.0 <= new_adblue <= 120.0:
+                    data["adbluePricePerLiter"] = new_adblue
+
+        live_tolls, source_status["kgm_tolls"] = fetch_kgm_tolls(tolls)
+        live_ferries, source_status["ferries"] = fetch_ferry_tolls(tolls)
+        for t in tolls:
+            u = live_tolls.get(t["id"]) or live_ferries.get(t["id"])
+            if u and (u["class4"] != t["class4"] or u["class5"] != t["class5"]):
+                changes.append(f"{t['name']}: {t['class4']}/{t['class5']} -> {u['class4']}/{u['class5']} ₺")
+                t["class4"], t["class5"] = u["class4"], u["class5"]
+                t["effectiveDate"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+        live_fx = fetch_tcmb_fx()
+        if live_fx:
+            base_eur = data.get("baseFxEur", live_fx.get("EUR", 1.0))
+            data.setdefault("baseFxEur", base_eur)
+            data["fxRates"] = live_fx
+            if "EUR" in live_fx and base_eur > 0:
+                data["maintenanceIndex"] = round(live_fx["EUR"] / base_eur, 4)
+            source_status["tcmb_fx"] = f"ok (USD:{live_fx.get('USD')} EUR:{live_fx.get('EUR')})"
 
     if args.delta:
         for city in fuels:
             fuels[city] = round(fuels[city] + args.delta, 2)
-        any_change = True
-
-    if args.istanbul or args.ankara or args.izmir:
-        if propagate_regional_diesel(fuels, args.istanbul, args.ankara, args.izmir):
-            any_change = True
+        changes.append(f"Manuel motorin: {args.delta:+.2f} ₺")
 
     for t in tolls:
         op = str(t.get("operator", "")).upper()
-        pct = 0.0
-        if t.get("type") == "ferry" and args.ferry_pct:
-            pct = args.ferry_pct
-        elif "KGM" in op and args.kgm_pct:
-            pct = args.kgm_pct
-        elif "YİD" in op and args.yid_pct:
-            pct = args.yid_pct
+        pct = args.ferry_pct if (t.get("type") == "ferry" and args.ferry_pct) else (
+            args.kgm_pct if ("KGM" in op and args.kgm_pct) else (
+                args.yid_pct if ("YİD" in op and args.yid_pct) else 0.0
+            )
+        )
         if pct:
             factor = 1.0 + (pct / 100.0)
             t["class4"] = int(round((t["class4"] * factor) / 5.0) * 5)
             t["class5"] = int(round((t["class5"] * factor) / 5.0) * 5)
             t["effectiveDate"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            any_change = True
+            if f"Manuel %{pct}" not in changes:
+                changes.append(f"Manuel %{pct}")
 
     now_utc = datetime.now(timezone.utc)
-    if any_change or not args.auto:
-        data["updatedAt"] = now_utc.strftime("%Y-%m-%d")
-        data["revision"] = int(now_utc.strftime("%Y%m%d%H"))
-        TARIFF_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Güncellendi -> {TARIFF_PATH} (updatedAt={data['updatedAt']}, rev={data['revision']})")
-    else:
-        print("Değişiklik yok; tariffs.json zaten güncel.")
+    if source_status:
+        data["sourceStatus"] = source_status
+        data["lastAutoCheckUtc"] = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    validate_data(data)
+
+    if not changes:
+        print(f"Değişiklik yok. Durum: {source_status}")
+        return 0
+
+    data["updatedAt"] = now_utc.strftime("%Y-%m-%d")
+    data["revision"] = int(now_utc.strftime("%Y%m%d%H"))
+    summary = "\n• ".join(changes)
+
+    if args.dry_run:
+        print(f"[DRY-RUN] Değişiklikler:\n• {summary}\nDurum: {source_status}")
+        return 0
+
+    TARIFF_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_history(data["revision"], data["updatedAt"], changes, fuels.get("İstanbul (Avrupa)", old_ist))
+    print(f"Güncellendi -> rev={data['revision']}\n• {summary}")
+    send_telegram(f"<b>🚚 FiloKâr Tarife Güncellendi</b>\n• {summary}\n\n<code>rev: {data['revision']}</code>")
     return 0
 
 
