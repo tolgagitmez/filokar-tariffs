@@ -1,5 +1,13 @@
 [
   {
+    "revision": 2026123101,
+    "date": "2026-12-31",
+    "istDiesel": 86.1,
+    "changes": [
+      "Motorin: 98 nokta (İst: 86.1 ₺)"
+    ]
+  },
+  {
     "revision": 2026122720,
     "date": "2026-12-27",
     "istDiesel": 89.2,
