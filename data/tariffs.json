@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "revision": 2027010101,
+  "revision": 2027010111,
   "updatedAt": "2027-01-01",
   "sourceNote": "KGM (01.01.2026) ve YİD (01.07.2026) resmî 4./5. sınıf gişe tarifeleri + 98 nokta motorin fiyatları + gişe-bazlı kısmi hesaplama koordinatları.",
   "adbluePricePerLiter": 23.0,
@@ -140,9 +140,9 @@
       "type": "bridge",
       "pricingMode": "fixed",
       "mandatoryForTrucks": true,
-      "effectiveDate": "2026-07-01",
-      "class4": 690,
-      "class5": 860,
+      "effectiveDate": "2027-01-01",
+      "class4": 785,
+      "class5": 975,
       "bbox": [
         41.15,
         29.02,
@@ -162,9 +162,9 @@
       "type": "bridge",
       "pricingMode": "fixed",
       "mandatoryForTrucks": false,
-      "effectiveDate": "2026-07-01",
-      "class4": 2950,
-      "class5": 3720,
+      "effectiveDate": "2027-01-01",
+      "class4": 3250,
+      "class5": 4100,
       "bbox": [
         40.7,
         29.46,
@@ -205,9 +205,9 @@
       "operator": "KGM",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-01-01",
-      "class4": 338,
-      "class5": 378,
+      "effectiveDate": "2027-01-01",
+      "class4": 432,
+      "class5": 483,
       "totalKm": 210,
       "gateToleranceKm": 9.0,
       "bbox": [
@@ -300,9 +300,9 @@
       "operator": "YİD (KMO)",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-12-27",
-      "class4": 630,
-      "class5": 800,
+      "effectiveDate": "2027-01-01",
+      "class4": 775,
+      "class5": 985,
       "totalKm": 74,
       "gateToleranceKm": 8.0,
       "bbox": [
@@ -406,9 +406,9 @@
       "operator": "YİD (KMO)",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-12-27",
-      "class4": 1355,
-      "class5": 1790,
+      "effectiveDate": "2027-01-01",
+      "class4": 1560,
+      "class5": 1970,
       "totalKm": 128,
       "gateToleranceKm": 8.0,
       "bbox": [
@@ -473,9 +473,9 @@
       "operator": "KGM",
       "type": "highway",
       "pricingMode": "distance",
-      "effectiveDate": "2026-01-01",
-      "class4": 675,
-      "class5": 811,
+      "effectiveDate": "2027-01-01",
+      "class4": 863,
+      "class5": 1037,
       "totalKm": 348,
       "gateToleranceKm": 8.5,
       "bbox": [
@@ -1468,5 +1468,5 @@
     "ferries": "fallback",
     "tcmb_fx": "ok (USD:51.7698 EUR:54.8182)"
   },
-  "lastAutoCheckUtc": "2027-01-01T01:58:07Z"
+  "lastAutoCheckUtc": "2027-01-01T11:01:09Z"
 }

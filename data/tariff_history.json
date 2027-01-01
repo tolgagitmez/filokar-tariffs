@@ -1,5 +1,18 @@
 [
   {
+    "revision": 2027010111,
+    "date": "2027-01-01",
+    "istDiesel": 84.5,
+    "changes": [
+      "Yavuz Sultan Selim Köprüsü (3. Köprü): 690/860 -> 785/975 ₺",
+      "Osmangazi Köprüsü: 2950/3720 -> 3250/4100 ₺",
+      "O-3 Avrupa Otoyolu (Mahmutbey – Edirne): 338/378 -> 432/483 ₺",
+      "O-7 Kuzey Marmara Avrupa (Kınalı – Odayeri): 630/800 -> 775/985 ₺",
+      "O-7 Kuzey Marmara Anadolu (Kurtköy – TEM Akyazı): 1355/1790 -> 1560/1970 ₺",
+      "O-4 Anadolu Otoyolu (Çamlıca – Bolu – Akıncı): 675/811 -> 863/1037 ₺"
+    ]
+  },
+  {
     "revision": 2027010101,
     "date": "2027-01-01",
     "istDiesel": 84.5,
